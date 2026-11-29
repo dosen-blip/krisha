@@ -1,8 +1,8 @@
 /*
  * fx/m-shell.js — the phone shell (≤700px, html.fx-phone), on every phone page. Non-GL; boot loads it at once.
  *
- * Menu     The MENU word opens a Start menu: 1px KRISHA-blue zoom rects travel from the word to the panel's box in
- *          hard steps, the panel cuts in, then its items land one after another, each one interlaced (every 4th
+ * Menu     The MENU word opens a Start menu (the zoom rects from the word to the panel are off: RECTS = false):
+ *          the panel cuts in, then its items land one after another, each one interlaced (every 4th
  *          scanline, every 2nd, whole) with a pixel sparkle at its end (<350ms in all). Closing reverses: the panel
  *          thins out by scanlines and the rects fold back into the word (~150ms). mobile-menu.js hands its toggle
  *          here through window.__fxMenu (CLOSE label untouched: it is [open]).
@@ -10,10 +10,10 @@
  *          prefetches on press); when the page is in, transitions' zoom-rect leave takes over (__fxTransitions.go).
  * Progress A row of XP blocks (6x3px, 2px gaps) along the bottom edge of the sticky nav fills in whole blocks with
  *          the page's scroll progress (not on index; hidden where the page hardly scrolls). Scroll-driven, no loop.
- * Touch    A tap (no scroll, no drag) collapses three 1px zoom rects onto the tap point (3 hard steps, 120ms).
+ * Touch    (off: RECTS = false) A tap could collapse three 1px zoom rects onto the tap point.
  *          A long-press (450ms, still) on a page link shows a Win-style tooltip with its destination
  *          ("PAINT", "PRALAYA, 2024"…) instead of the OS callout; that press doesn't navigate.
- * Index    Tapping a landing nav word (after the glitter intro) puts an MS-Paint marching-ants selection around it
+ * Index    (off: RECTS = false) Tapping a landing nav word could put an MS-Paint marching-ants selection around it
  *          while the transition starts.
  * Reduced motion: the menu opens/closes at once, no bursts, ants or progress hold; the scroll row and tooltip stay
  * (static state, nothing moves). Every overlay is pointer-events: none. Never throws out of mount().
@@ -22,6 +22,7 @@ const html = document.documentElement;
 const reducedMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 const motionOK = () => !(reducedMQ && reducedMQ.matches);
 
+const RECTS = false;                     // client request (Nov 2026): no zoom rectangles anywhere (menu, taps)
 const MENU_STEPS = 5, MENU_MS = 30;      // MENU word -> panel box: 5 hard steps (150ms)
 const ITEM_MS = 24;                      // item landing grid: item i starts at step i, takes 3 steps (+1 sparkle off)
 const CLOSE_MS = 25;                     // close: 2 scanline steps + 4 rect steps (150ms)
@@ -156,9 +157,9 @@ function openMenu(menu) {
   const from = rectOf(textBox(label)), to = rectOf(panel.getBoundingClientRect());
   // pad the word box a little, like a selected Start button
   from.x -= 4; from.y -= 4; from.w += 8; from.h += 8;
-  r.rects = [0, 1, 2].map(() => el('fx-m-rect', menuLayer(menu)));
-  // phase 1: zoom rects (MENU_MS grid)
-  r.anim = stepper(MENU_STEPS, MENU_MS, (k) => {
+  r.rects = RECTS ? [0, 1, 2].map(() => el('fx-m-rect', menuLayer(menu))) : [];
+  // phase 1: zoom rects (MENU_MS grid; skipped when RECTS is off)
+  r.anim = stepper(RECTS ? MENU_STEPS : 1, MENU_MS, (k) => {
     r.rects.forEach((e, j) => {
       const s = k - j;
       if (s < 0) { e.style.display = 'none'; return; }
@@ -204,8 +205,8 @@ function closeMenu(menu, instant) {
   r.state = 'closing';
   const from = rectOf(panel.getBoundingClientRect()), to = rectOf(textBox(label));
   to.x -= 4; to.y -= 4; to.w += 8; to.h += 8;
-  r.rects = [0, 1].map(() => el('fx-m-rect', menuLayer(menu)));
-  const RECT = 4;
+  r.rects = RECTS ? [0, 1].map(() => el('fx-m-rect', menuLayer(menu))) : [];
+  const RECT = RECTS ? 4 : 0;
   r.anim = stepper(2 + RECT, CLOSE_MS, (k) => {
     menu.classList.toggle('fx-m-out1', k === 0);
     menu.classList.toggle('fx-m-out2', k === 1);
@@ -324,6 +325,7 @@ function mountProgress(nav) {
 
 /* ------------------------------------------------------------------ touch: tap burst, long-press tooltip */
 function burst(x, y) {
+  if (!RECTS) return;
   const L = getLayer();
   const rects = BURST.map(() => el('fx-m-rect', L));
   stepper(BURST.length, BURST_MS, (k) => {
@@ -376,7 +378,7 @@ function mountTouch(page) {
       }, LONG_MS);
     }
     // Landing: MS-Paint selection around the tapped nav word (after the glitter intro).
-    if (page === 'index' && motionOK() && link && link.a.closest('.nav')
+    if (RECTS && page === 'index' && motionOK() && link && link.a.closest('.nav')
       && !html.classList.contains('fx-arrival-run') && !html.classList.contains('fx-arrival-pending')) {
       dropAnts();
       const b = rectOf(link.a.getBoundingClientRect());

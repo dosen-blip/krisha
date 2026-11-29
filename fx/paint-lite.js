@@ -254,7 +254,7 @@ async function setupPhone(core) {
   const page = document.querySelector('.paint-page');
   const gallery = page && page.querySelector('.mobile-paint-gallery');
   if (!gallery || !core.motionOK) return null;
-  const [M, MM] = await Promise.all([import('./m-paint.js?v=3'), import('./m-motion.js')]);
+  const [M, MM] = await Promise.all([import('./m-paint.js?v=5'), import('./m-motion.js')]);
   const { motion, enableMotion } = MM;
   const works = M.readWorks(page);
   if (!works.length) return null;

@@ -6,6 +6,7 @@
  *   import { play, soundOn, setSoundOn } from './sound.js';
  *   play('chime', { volume: 0.5 });
  *
+ * The site is silent (client request, Nov 2026): SOUND = false turns every call into a no-op and nothing is fetched.
  * Mute preference: localStorage 'krisha-sound' = 'off' silences every fx sound.
  */
 const SOUNDS = {
@@ -17,7 +18,10 @@ const SOUNDS = {
 
 const cache = new Map();
 
+const SOUND = false;
+
 export function soundOn() {
+  if (!SOUND) return false;
   try { return localStorage.getItem('krisha-sound') !== 'off'; } catch (e) { return true; }
 }
 export function setSoundOn(on) {
@@ -38,6 +42,7 @@ export function play(name, { volume = 0.6, rate = 1 } = {}) {
 
 /** Warm the cache so the first play is instant. */
 export function preload(...names) {
+  if (!SOUND) return;
   names.forEach((n) => {
     const src = SOUNDS[n] || n;
     if (!cache.has(src)) { const a = new Audio(src); a.preload = 'auto'; cache.set(src, a); }

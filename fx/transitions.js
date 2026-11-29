@@ -1,23 +1,18 @@
 /*
- * fx/transitions.js — the navigation layer, in KRISHA's own system vernacular (a Y2K desktop remembered from Dubai):
- * Win98 zoom rectangles out of the page, the next page's collage loading "interlaced", the prefetch as a progress bar.
+ * fx/transitions.js — the navigation layer: a plain fade between pages, and the prefetch as a progress bar.
+ * (Client request, Nov 2026: no Win98 zoom rectangles, no tile-to-hero grow; just a normal fade.)
  *
- * Leave    A plain left-click (or tap, or Enter) on a same-origin .html link is held back. Zoom rectangles — 1px
- *          KRISHA-blue outlines, STEPS hard steps STEP_MS apart, no tweening between them, a short trail — travel from
- *          the clicked tile's box (or a small box at the click point for a text link) out to the whole viewport. Then a
- *          flat white cover holds while the next page loads (~300ms from the click), `krisha:leave` fires and the
- *          browser navigates. The click goes to sessionStorage ('krisha-fx-tx': { x, y, t, mode: 'zoom', to, w, h }).
+ * Leave    A plain left-click (or tap, or Enter) on a same-origin .html link is held back. A white layer fades in over
+ *          FADE_OUT_MS, `krisha:leave` fires and the browser navigates. The click goes to sessionStorage
+ *          ('krisha-fx-tx': { x, y, t, mode: 'fade', to, w, h }).
  * Arrive   fx/prepaint.js (TRANSITIONS SECTION) reads that hand-off before the first paint and keeps the same white up
- *          (html.fx-tx-cover, transitions.css; a CSS-only failsafe drops it after 1.2s). Here it is dropped — no fade —
- *          once the web font is ready, and `krisha:arrive` { x, y, fromNav: true } fires in the same task:
- *          scroll-reveal.js then refines the collage from coarse pixel blocks, nearest the click first. With no
- *          hand-off it fires at once { centre, fromNav: false }. window.__fxArrived keeps the detail for late listeners.
- * Grow     Links with data-transition="grow" morph their tile's .figure into the destination hero with a cross-document
- *          View Transition (transitions.css: @view-transition, the 'fx-grow' type and the hero names). The new page
- *          cuts in at once; the tile holds inside the morph until the hero's first coarse pass covers it, and the hero
- *          refines as it lands (krisha:arrive fires when the transition starts). Ordinary navigations skip the view
- *          transition (pageswap here, pagereveal in prepaint). Without cross-document view transitions grow falls back
- *          to the zoom from the tile's box.
+ *          (html.fx-tx-cover, transitions.css; a CSS-only failsafe fades it after 1.2s). Here it fades out once the web
+ *          font is ready (html.fx-tx-out), and `krisha:arrive` { x, y, fromNav: true } fires in the same task:
+ *          scroll-reveal.js fades the collage in. With no hand-off it fires at once { centre, fromNav: false }.
+ *          window.__fxArrived keeps the detail for late listeners.
+ * Grow     (off: GROW = false) Links with data-transition="grow" could morph their tile into the destination hero with
+ *          a cross-document View Transition. The code and the hero names stay so it can be switched back on; with it
+ *          off, grow links get the same fade as every other link.
  * Prefetch On a 60ms pointer rest (and at once on press / focus) the page is fetched with a byte count. Progress goes out
  *          on window as `krisha:prefetch` { href, loaded, total, done, failed } (fx/nav-progress.js draws it on the nav
  *          rule). A grow link also warms its destination hero image so the morph has pixels to refine.
@@ -30,10 +25,9 @@
 const html = document.documentElement;
 const KEY = 'krisha-fx-tx';
 
-const STEPS = 7;                  // zoom rectangles from the source box to the viewport (the first is the source)
-const STEP_MS = 40;               // hard steps; the white cover lands at STEPS * STEP_MS (280ms)
-const TRAIL = 3;                  // rectangles on screen at once: the current one and the two before it
-const TEXT_BOX = { w: 22, h: 14 }; // a text link zooms out of a small box at the click point
+const GROW = false;                // tile -> hero morph (client asked for a plain fade everywhere)
+const FADE_OUT_MS = 220;          // leave: white fades in (keep in sync with transitions.css .fx-tx-fade)
+const FADE_IN_MS = 320;           // arrive: white fades out (keep in sync with transitions.css fx-tx-fade-out)
 const COVER_BUDGET = 1100;        // ms since navigation start; the CSS failsafe drops the arrival cover at 1.2s
 const FONT_WAIT = 160;            // ms we hold the arrival cover for the web font at most
 const GROW_MS = 760;              // keep in sync with transitions.css (::view-transition-group duration)
@@ -83,36 +77,10 @@ function eligibleLink(target) {
   return { a, url };
 }
 
-/** Run `frame(k)` for k = 0..steps-1 on a hard STEP_MS grid (rAF-polled, timer backstop for hidden tabs), then done(). */
-function stepper(steps, ms, frame, done) {
-  const t0 = performance.now();
-  let raf = 0, shown = -1, finished = false;
-  const end = () => {
-    if (finished) return;
-    finished = true;
-    cancelAnimationFrame(raf);
-    clearTimeout(backstop);
-    done();
-  };
-  const tick = () => {
-    raf = 0;
-    const k = Math.floor((performance.now() - t0) / ms);
-    if (k >= steps) { end(); return; }
-    if (k !== shown) {
-      shown = k;
-      try { frame(k); } catch (e) { end(); return; }
-    }
-    raf = requestAnimationFrame(tick);
-  };
-  const backstop = setTimeout(end, steps * ms + 250);
-  tick();
-  return { cancel() { finished = true; cancelAnimationFrame(raf); clearTimeout(backstop); } };
-}
-
 /* ------------------------------------------------------------------ state */
 const state = {
   leaving: false,        // a leave is under way: further link clicks are swallowed
-  layer: null,           // the zoom / white cover layer
+  layer: null,           // the white fade layer
   leaveOrigin: null,
   leaveAnim: null,
   stuckTimer: 0,
@@ -147,59 +115,29 @@ function clipBox(r) {
   const x1 = Math.max(x0 + 2, Math.min(W, r.x + r.w)), y1 = Math.max(y0 + 2, Math.min(H, r.y + r.h));
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
-const boxAt = (p) => clipBox({ x: p.x - TEXT_BOX.w / 2, y: p.y - TEXT_BOX.h / 2, w: TEXT_BOX.w, h: TEXT_BOX.h });
 function boxOf(el) {
   const r = el && el.getBoundingClientRect();
   if (!r || r.width < 24 || r.height < 24 || r.bottom <= 0 || r.top >= viewH() || r.right <= 0 || r.left >= viewW()) return null;
   return clipBox({ x: r.left, y: r.top, w: r.width, h: r.height });
 }
 
-function leave(url, origin, from) {
+function leave(url, origin) {
   if (state.leaving) return;
   state.leaving = true;
   state.leaveOrigin = origin;
-  if (!motionOK()) { navigate(url, origin, 'zoom'); return; }
+  if (!motionOK()) { navigate(url, origin, 'fade'); return; }
 
   const layer = document.createElement('div');
-  layer.className = 'fx-tx-zoom';
+  layer.className = 'fx-tx-fade';
   layer.setAttribute('aria-hidden', 'true');
-  const rects = [];
-  for (let j = 0; j < TRAIL; j++) {
-    const r = document.createElement('div');
-    r.className = 'fx-tx-zoom__rect';
-    layer.appendChild(r);
-    rects.push(r);
-  }
   (document.body || html).appendChild(layer);
   state.layer = layer;
-
-  const W = viewW(), H = viewH();
-  const a = from || boxAt(origin);
-  // step s of STEPS-1: the source box at 0, the whole viewport at the end; a slight ease-in, snapped to whole px
-  const at = (s) => {
-    const t = Math.pow(s / (STEPS - 1), 1.3);
-    const x = Math.round(a.x * (1 - t)), y = Math.round(a.y * (1 - t));
-    const r = Math.round(a.x + a.w + (W - a.x - a.w) * t), b = Math.round(a.y + a.h + (H - a.y - a.h) * t);
-    return { x, y, w: Math.max(2, r - x), h: Math.max(2, b - y) };
-  };
-  const frame = (k) => {
-    for (let j = 0; j < TRAIL; j++) {
-      const s = k - j, el = rects[j];
-      if (s < 0) { el.style.display = 'none'; continue; }
-      const q = at(s);
-      el.style.cssText = `display:block;left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px`;
-    }
-  };
-  state.leaveAnim = stepper(STEPS, STEP_MS, frame, () => {
-    state.leaveAnim = null;
-    rects.forEach((r) => r.remove());
-    layer.classList.add('is-white');                 // flat white while the next page loads
-    // let the white reach the screen before the navigation starts (the old page keeps painting until unload)
-    let gone = false;
-    const go = () => { if (!gone) { gone = true; navigate(url, origin, 'zoom'); } };
-    requestAnimationFrame(() => setTimeout(go, 0));
-    setTimeout(go, 40);
-  });
+  void layer.offsetWidth;                            // commit opacity 0 so the fade runs
+  layer.classList.add('is-white');
+  let gone = false;
+  const go = () => { if (!gone) { gone = true; state.leaveAnim = null; navigate(url, origin, 'fade'); } };
+  const t = setTimeout(go, FADE_OUT_MS);
+  state.leaveAnim = { cancel() { gone = true; clearTimeout(t); } };
 }
 
 function growTo(url, figure, origin) {
@@ -221,12 +159,6 @@ function growFigureFor(a, url) {
   return a.querySelector('.figure, img') || null;
 }
 
-/** Where the zoom starts: a picture link's own box, else a small box at the click point. */
-function sourceBox(a, origin) {
-  const media = a.matches('.figure, img, video') ? a : a.querySelector('.figure, img, video');
-  return boxOf(media) || boxAt(origin);
-}
-
 function onClick(e) {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const hit = eligibleLink(e.target);
@@ -244,22 +176,20 @@ function onClick(e) {
   } else {
     origin = { x: e.clientX, y: e.clientY };
   }
-  if (a.dataset.transition === 'grow') {
+  if (GROW && a.dataset.transition === 'grow') {
     const fig = growFigureFor(a, url);
-    const box = boxOf(fig);
-    if (fig && box && canCrossDocVT()) { growTo(url, fig, origin); return; }
-    if (box) { leave(url, origin, box); return; }    // fallback: zoom out of the tile
+    if (fig && boxOf(fig) && canCrossDocVT()) { growTo(url, fig, origin); return; }
   }
-  leave(url, origin, sourceBox(a, origin));
+  leave(url, origin);
 }
 
-/** Programmatic navigation for other features: same leave as a click, from a small box at { x, y } (or the centre). */
+/** Programmatic navigation for other features: same fade as a click ({ x, y } is only passed on to the next page). */
 function go(href, { x, y } = {}) {
   let url;
   try { url = new URL(href, location.href); } catch (e) { return; }
   const o = Number.isFinite(x) && Number.isFinite(y) ? { x, y } : centre();
   if (!motionOK() || url.origin !== location.origin) { location.href = url.href; return; }
-  leave(url, o, boxAt(o));
+  leave(url, o);
 }
 
 /* old document: only a grow navigation keeps its cross-document view transition */
@@ -291,7 +221,7 @@ function clearGrowName() {
 function recover() {
   clearTimeout(state.stuckTimer);
   if (state.leaveAnim) { state.leaveAnim.cancel(); state.leaveAnim = null; }
-  html.classList.remove('fx-tx-cover', 'fx-tx-grow');
+  html.classList.remove('fx-tx-cover', 'fx-tx-out', 'fx-tx-grow');
   clearGrowName();
   unstore();
   if (state.layer) { state.layer.remove(); state.layer = null; }
@@ -327,9 +257,10 @@ function waitFonts(ms) {
 async function arriveCovered(tx) {
   const origin = arriveOrigin(tx);
   await waitFonts(Math.max(0, Math.min(FONT_WAIT, COVER_BUDGET - performance.now())));
-  // Drop the white and start the collage in the same task: text is there at once, the images refine.
-  html.classList.remove('fx-tx-cover');
+  // Fade the white out and start the collage in the same task: the images fade in underneath.
+  html.classList.add('fx-tx-out');
   fireArrive({ x: origin.x, y: origin.y, fromNav: true });
+  setTimeout(() => html.classList.remove('fx-tx-cover', 'fx-tx-out'), FADE_IN_MS + 40);
 }
 
 function arriveGrow(tx) {

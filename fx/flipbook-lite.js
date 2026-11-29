@@ -142,9 +142,10 @@ export function rectOf(el) {
  * steps (no tweening between them) with a short trail, on their own layer above the phone nav. Resolves when done;
  * resolves at once with reduced motion or a missing box. `shrink` eases out (closing into a slot).
  */
+const RECTS = false;   // client request (Nov 2026): no zoom rectangles; the reader just opens
 export function zoomRects(a, b, { steps = 7, ms = 40, trail = 3, shrink = false } = {}) {
   const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  if (!a || !b || reduced) return Promise.resolve();
+  if (!RECTS || !a || !b || reduced) return Promise.resolve();
   return new Promise((resolve) => {
     const layer = document.createElement('div');
     layer.className = 'sec-zoom';

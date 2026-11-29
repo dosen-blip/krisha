@@ -614,7 +614,7 @@ a.text[class*="cd-label-"]:hover {
     display: block;
     position: relative;
     width: calc(402 * var(--m));
-    height: calc(3549 * var(--m));
+    height: calc(3572 * var(--m));
     margin: 0 auto;
     overflow: hidden;
     background: #fff;
@@ -761,9 +761,19 @@ a.text[class*="cd-label-"]:hover {
   .mcr-security-4  { left: calc(10 * var(--m));  top: calc(3286 * var(--m)); width: calc(382 * var(--m)); height: calc(215 * var(--m)); }
   .mcr-label-security { left: calc(290 * var(--m)); top: calc(3484 * var(--m)); }
 
+  /* PAINT>: a real tap target on phones (client: it was hard to hit). The ::after pads the hit area further. */
   .mcr-paint-link {
-    left: calc(330 * var(--m));
-    top: calc(3514 * var(--m));
+    left: auto;
+    right: calc(10 * var(--m));
+    top: calc(3516 * var(--m));
+    font-size: calc(13 * var(--m));
+    padding: calc(9 * var(--m)) calc(14 * var(--m));
+  }
+
+  .mcr-paint-link::after {
+    content: '';
+    position: absolute;
+    inset: -8px -10px;
   }
 
   .paint-page {

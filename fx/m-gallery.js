@@ -65,9 +65,11 @@ function stepper(steps, ms, frame) {
   });
 }
 
-/** Win98 zoom rectangles from box a to box b (viewport px), `trail` outlines at once. */
+/** Win98 zoom rectangles from box a to box b (viewport px), `trail` outlines at once. Off (client request, Nov 2026):
+ * RECTS = false resolves at once; the viewer fades in instead (m-gallery.css). */
+const RECTS = false;
 function zoomRects(a, b, { steps = 6, ms = 40, trail = 3 } = {}) {
-  if (still() || !a || !b) return Promise.resolve();
+  if (!RECTS || still() || !a || !b) return Promise.resolve();
   const layer = el('div', 'fxg-rects');
   layer.setAttribute('aria-hidden', 'true');
   const rs = [];

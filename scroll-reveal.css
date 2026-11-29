@@ -1,10 +1,15 @@
-/* scroll-reveal.js: the collage loads "interlaced" (coarse pixel blocks refining in hard steps). No fades, no slides. */
+/* scroll-reveal.js: the collage fades in (client request, Nov 2026; replaced the pixel-block refine). */
 
 @media (prefers-reduced-motion: no-preference) {
   /* Held back until its turn. Opacity (not visibility) so links stay focusable and the fx layers that follow a
-     figure's opacity (fx/paint.js) agree with the DOM. No transition: it appears in one step, already pixelated. */
-  .reveal-media:not(.is-refining):not(.is-visible) {
+     figure's opacity (fx/paint.js) agree with the DOM. */
+  .reveal-media:not(.is-visible) {
     opacity: 0;
+  }
+
+  /* The fade itself, only while it runs (so it never overrides an element's own transitions). FADE_MS in the JS. */
+  .reveal-media.is-fading {
+    transition: opacity 450ms ease-out !important;
   }
 
   /* Arriving through a page transition: hold the collage from the very first paint, before scroll-reveal.js has run
@@ -18,16 +23,4 @@
 
 @keyframes reveal-failsafe {
   to { opacity: 1; }
-}
-
-/* A refining image's pixel layer: a block-resolution canvas stretched over it (the script positions and sizes it). */
-.reveal-pixels {
-  display: block;
-  pointer-events: none;
-  image-rendering: crisp-edges;
-  image-rendering: pixelated;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal-pixels { display: none; }
 }

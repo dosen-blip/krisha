@@ -44,10 +44,10 @@
   /* ---- TRANSITIONS SECTION (arrival cover) ---------------------------------- */
   // The page being left (fx/transitions.js) stored its click in sessionStorage 'krisha-fx-tx' {x,y,t,mode,to,w,h}.
   // A fresh (<4s) hand-off for this page, on a normal navigation (not reload / back-forward), with motion allowed:
-  //   mode 'zoom' -> html.fx-tx-cover: the flat white the zoom rectangles ended on, from the very first paint
-  //                  (transitions.css), with a CSS-only failsafe that drops it after 1.2s even if no module ever runs;
+  //   mode 'fade' -> html.fx-tx-cover: the white the old page faded to, from the very first paint
+  //                  (transitions.css), with a CSS-only failsafe that fades it after 1.2s even if no module ever runs;
   //   mode 'grow' -> html.fx-tx-grow: no cover, the cross-document view transition carries the page in.
-  // Either way scroll-reveal.js holds the collage back and loads it "interlaced" on krisha:arrive.
+  // Either way scroll-reveal.js holds the collage back and fades it in on krisha:arrive. (Grow is off: see transitions.js.)
   // window.__fxTx = the hand-off (or null) for transitions.js / scroll-reveal.js; window.__fxReveal = pagereveal info.
   var HEROES = {
     'pralaya-2024.html': '.pralaya-hero',

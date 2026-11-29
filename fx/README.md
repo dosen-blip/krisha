@@ -19,7 +19,7 @@ pointer trails, MS-Paint marching ants, dither dissolves, pixel glitter. Reuse t
 |---|---|---|
 | `prepaint.js` | core (gate section) + transitions (arrival section) | classic script in `<head>` |
 | `gl.js`, `boot.js`, `fx.css`, `sound.js` | core | shared API — don't change signatures |
-| `transitions.js/.css`, `nav-progress.js` | transitions | also edits `page-sounds.js`, `scroll-reveal.js` |
+| `transitions.js/.css`, `nav-progress.js` | transitions | also edits `scroll-reveal.js` |
 | `ring.js/.css` (+ generated shape data) | ring | mounts: `[data-fx-ring="emblem"]` (security), `.nav__logo`. (`[data-fx-ring="hero"]` is supported but no longer used: the landing ring was removed) |
 | `paint.js`, `paint-lite.js`, `paint.css` | paint | may edit `paint.html` |
 | `creative.js`, `creative-lite.js`, `creative.css` | creative | may edit `creative-direction.html` |
@@ -38,16 +38,16 @@ pointer trails, MS-Paint marching ants, dither dissolves, pixel glitter. Reuse t
 - **Cursor hints:** set `data-cursor="drag" | "view" | "play" | "close"` on elements; `cursor-fx.js` reacts.
 - **Modal state:** while a full-screen viewer is open set `document.documentElement.dataset.fxModal = '<name>'`
   and remove it on close. Transitions, nav string and cursor read it.
-- **Grow transition:** links with `data-transition="grow"` morph their `.figure`/image into the destination
+- **Grow transition (OFF: `GROW = false`, client wants a plain fade):** links with `data-transition="grow"` morph their `.figure`/image into the destination
   page's hero (implemented in transitions; creative tiles opt in).
 - **z-index:** `--fx-z-overlay` 60, `--fx-z-viewer` 70, `--fx-z-transition` 100, `--fx-z-cursor` 110.
-- **Sound:** `import { play } from './sound.js'`; respects `localStorage['krisha-sound'] = 'off'`.
+- **Sound:** off site-wide (`SOUND = false` in `sound.js`; client request). `play()` is a no-op.
 
 ## Globals set by features
 - `window.__fxTx` — transition hand-off read in prepaint (`{x,y,t,mode,to,hero}` or null).
 - `window.__fxReveal` — pagereveal info for grow transitions.
 - `window.__fxArrived` — detail of the `krisha:arrive` that already fired (`restored: true` after bfcache).
-- `window.__fxTransitions.go(url, {x, y})` — navigate with the zoom-rect leave from code; `__fxTransitions.prefetch(href)` warms a page.
+- `window.__fxTransitions.go(url, {x, y})` — navigate with the fade from code; `__fxTransitions.prefetch(href)` warms a page.
 - `krisha:prefetch` `{ href, loaded, total, done, failed }` — prefetch progress (drives the nav progress bar).
 - Grow duration lives in `transitions.js` and `transitions.css` — keep the two in sync.
 - `html.fx-arrival-pending` (set by `cursor-boot.js` on first index visit) = landing pixel-glitter intro will run.

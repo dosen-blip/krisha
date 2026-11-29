@@ -12,7 +12,7 @@
 import * as core from './gl.js';
 
 // Bump V (and the ?v= on the boot.js tag in every page head) whenever a feature module changes.
-const V = 4;
+const V = 5;
 
 const page = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
 const has = (sel) => !!document.querySelector(sel);

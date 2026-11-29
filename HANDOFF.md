@@ -4,9 +4,18 @@ Status as of 2026-11-25. Everything below is committed on `main` (`5dca0b4`) and
 
 Read this file first, then `fx/README.md`, which holds the effects-layer contracts: module API, events, z-index and cache-busting.
 
-A temporary HTTPS tunnel for phone testing may still be running (Cloudflare quick tunnel →
-`https://rev-sure-stress-bundle.trycloudflare.com`). It dies with the session. Restart it with
-`cloudflared tunnel --no-autoupdate --url http://localhost:3456`. It exposes the whole folder, including `.git` and `img/`.
+For phone testing before a push, a Cloudflare quick tunnel works: `cloudflared tunnel --no-autoupdate --url http://localhost:3456`
+(it exposes the whole folder, including `.git` and `img/`).
+
+## Client changes, Nov 2026 (latest)
+- **Silent site.** No page-arrival sounds (`page-sounds.js` deleted, its script tag removed), no interaction chimes
+  (`fx/sound.js` has `SOUND = false`: `play` / `preload` do nothing), and the landing video is `muted` (its unmute script removed).
+- **Plain fade between pages.** Clicking a link fades the page to white (220ms) and the next page fades in (320ms).
+  The Win98 zoom rectangles are gone everywhere (page leave, phone tap bursts, phone menu, landing tap selection,
+  image viewer, magazine reader, paint viewer: `RECTS = false` in each module), the tile→hero grow is off
+  (`GROW = false` in `transitions.js`, `@view-transition` commented out), and images fade in instead of
+  refining from pixel blocks (`scroll-reveal.js`).
+- **Phone PAINT> link** at the bottom of Creative Direction is a bigger button with a padded tap area.
 
 ## What changed
 
@@ -29,12 +38,12 @@ Vocabulary: "a Y2K desktop remembered from Dubai". It reuses the *tech* of Matia
 | Feature | Files | What it does |
 |---|---|---|
 | Gate / loader | `prepaint.js`, `gl.js`, `boot.js`, `fx.css`, `sound.js` | capability classes before paint, WebGL gate, idle render loop, FPS watchdog, lazy feature loading |
-| Transitions | `transitions.js/.css`, `scroll-reveal.js` | Win98 zoom-rect leave; "interlaced" pixel-block arrival; tile→hero grow via View Transitions; page sounds on arrival |
+| Transitions | `transitions.js/.css`, `scroll-reveal.js` | plain white fade out / in between pages; images fade in. (Zoom-rects, pixel-block arrival, grow and page sounds were cut, Nov 2026) |
 | Nav progress | `nav-progress.js` | XP progress blocks on the nav rule fill with real prefetch bytes |
 | Ring | `ring.js/.css`, `ring-shape.js` (`tools/trace-ring.py`) | the logo in real 3D: Security emblem (replaces GIF), nav logo. The landing-page hero ring was removed at the client's request (the `hero` code in `ring.js` is now dormant: nothing on the site has `data-fx-ring="hero"`) |
 | Cursor | `cursor-fx.js`, `cursor.css`, `cursor-boot.js` | dot on the pointer + Win98 pointer trails; animated pixel arrow on draggables; Win-style VIEW/CLOSE tooltips |
 | Landing | `arrival.js/.css` | pixel-glitter letter intro (first visit per session) + sparse glints |
-| Creative | `creative.js/.css` | GL tiles: dither-dissolve previews + counter on hover; grow transition. The marching-ants selection border was cut (`SHOW_SELECTION = false`) |
+| Creative | `creative.js/.css` | GL tiles: dither-dissolve previews + counter on hover. The marching-ants selection border was cut (`SHOW_SELECTION = false`) |
 | Paint | `paint.js`, `paint-lite.js`, `paint.css` | thin-box canvases, luminance relief + raking light, click-to-focus at real size with caption |
 | Security | `flipbook.js`, `flipbook-lite.js`, `security-book.js`, `security.css` | issue pages only: 3D page-curl reader from the PDFs, opened by the cover or READ; cover peek on hover |
 
@@ -43,9 +52,9 @@ Touch-first versions. Phones may use WebGL when capable. Tilt comes from `fx/m-m
 
 | Feature | Files | What it does |
 |---|---|---|
-| Shell | `m-shell.js/.css`, `mobile-menu.js` | Start-menu MENU open; XP scroll-progress on the sticky nav (sticky now actually works); tap zoom-rect bursts; long-press destination tooltip |
+| Shell | `m-shell.js/.css`, `mobile-menu.js` | Start-menu MENU open; XP scroll-progress on the sticky nav (sticky now actually works); long-press destination tooltip (tap bursts cut) |
 | Ring | `ring.js` | stepped nav ring, emblem (shares one renderer on Security). No landing ring |
-| Creative reel | `m-reel.js`, `m-reel.css` | static collage of links; tapping a hero grows it into the project. The scroll selection and auto previews were cut (`m-reel-lite.js` deleted) |
+| Creative reel | `m-reel.js`, `m-reel.css` | static collage of links (taps fade to the project like any link). The scroll selection and auto previews were cut (`m-reel-lite.js` deleted) |
 | Paint | `m-paint.js/.css`, `paint-lite.js` | phone = lamp (tilt or scroll lights the brushwork); viewer with 1–8× magnifier zoom, swipe, dither |
 | Security | `m-flipbook.js`, `m-security.css` | issue pages: tilting 3D cover; one-page curl reader, landscape spreads, pinch |
 | Galleries | `m-gallery.js/.css` | VIEWER.EXE on photography, project pages and contact; long-press magnifier loupe; "IMG 3/6" readout; contact copy-email + tilting portrait |
@@ -59,10 +68,10 @@ Fallbacks: `?gl=off` (sticky per tab) and reduced motion give the static site, p
 
 ## Cache-busting (no build step)
 Whenever you change a module:
-- bump `V` in `fx/boot.js` (now 4) and the `?v=` on the `fx/boot.js` tag in all 13 heads;
+- bump `V` in `fx/boot.js` (now 5) and the `?v=` on the `fx/boot.js` tag in all 13 heads;
 - update the hard-coded `?v=` in `paint-lite.js` (m-paint).
 
-Other shared files carry their own `?v=`: `scroll-reveal.js` v4, `scroll-reveal.css` v2, `cursor.css` v3, `cursor-boot.js` v2, `page-sounds.js` v2, `mobile-menu.js` v2, `portfolio-pages.css` v10, `fx/transitions.css` v3.
+Other shared files carry their own `?v=`: `scroll-reveal.js` v5, `scroll-reveal.css` v3, `cursor.css` v3, `cursor-boot.js` v2, `mobile-menu.js` v2, `portfolio-pages.css` v11, `fx/transitions.css` v4, `fx/m-gallery.css` v2.
 
 ## Open items
 1. **Paint captions (client):** the mobile captions for gallery-03/04/05/07 look shifted by one. Likely mapping: 03 SWORD TO MY HEART, 04 CANDYLAND, 05 MASSARI, 07 UNTITLED SORRY. Desktop focus mode uses the corrected mapping; mobile text is unchanged, so they currently disagree. Confirm with Krisha, then fix `paint.html`.
@@ -72,9 +81,8 @@ Other shared files carry their own `?v=`: `scroll-reveal.js` v4, `scroll-reveal.
 5. **Unused assets:** old `security-02/03/05–10` (img + img-webp), `paint-security.webp`, the Issue 00/01 page scans (`security-0X-01…12`), and the 254 MB `img/` originals (nothing references them).
 6. **`index.html`:** a ~100 KB base64 poster sits inline, and `bg.mp4` is listed twice. `krisha-site/` is a stray nested git repo.
 7. **Known limits:**
-   - Zoom-rects and faint trail dots are hard to see over dark imagery.
-   - A bfcache restore skips the interlaced refine.
+   - Faint cursor trail dots are hard to see over dark imagery.
    - Closing the flip-book mid-turn snaps the page flat.
    - On DPR-3 phones, GL is capped at DPR 2.
    - Chrome and iOS both show the KRISHA.EXE dialog (Chrome now also exposes `requestPermission`).
-8. **Small refactor:** `transitions.js` `growFigureFor` only morphs `a.figure`. `m-reel.js` exists only to add `.figure` to the tapped hero.
+8. **Dormant code:** with grow, zoom-rects and sound switched off, `growTo`/`HEROES`, the grow CSS, each module's rect helpers, `fx/sound.js` and `m-reel.js` are inert. They're kept behind flags so they can come back; delete them if the client is sure.

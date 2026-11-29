@@ -1,29 +1,21 @@
 /* fx/transitions.css — page transitions (owned by fx/transitions.js). See fx/README.md. */
 
-/* ---- Leave: Win98 zoom rectangles, then the flat white the next page opens on ----------------------------------
-   transitions.js steps the rectangles (inline left/top/width/height, whole px) and then sets .is-white. */
-.fx-tx-zoom {
+/* ---- Leave: a white layer fades in (transitions.js adds .is-white), then the browser navigates ----------------- */
+.fx-tx-fade {
   position: fixed;
   inset: 0;
   z-index: var(--fx-z-transition, 100);
   pointer-events: none;
-  overflow: hidden;
-}
-
-.fx-tx-zoom__rect {
-  position: absolute;
-  display: none;
-  box-sizing: border-box;
-  border: 1px solid var(--fx-ink, #000ca9);
-}
-
-.fx-tx-zoom.is-white {
   background: #fff;
+  opacity: 0;
+  transition: opacity 220ms ease-out;   /* FADE_OUT_MS in transitions.js */
 }
+
+.fx-tx-fade.is-white { opacity: 1; }
 
 /* ---- Arrive: the same white from the very first paint (fx/prepaint.js sets html.fx-tx-cover) --------------------
-   transitions.js drops it (no fade) once the web font is ready and fires krisha:arrive in the same task; the collage
-   then loads interlaced (scroll-reveal.js). If no script ever runs, the failsafe drops it after 1.2s.
+   transitions.js fades it out (html.fx-tx-out) once the web font is ready and fires krisha:arrive in the same task;
+   the collage fades in underneath (scroll-reveal.js). If no script ever runs, the failsafe fades it after 1.2s.
    pointer-events: none so it can never trap a click. */
 html.fx-tx-cover::after {
   content: '';
@@ -33,26 +25,26 @@ html.fx-tx-cover::after {
   z-index: var(--fx-z-transition, 100);
   background: #fff;
   pointer-events: none;
-  animation: fx-tx-release 0s linear 1.2s forwards;
+  animation: fx-tx-fade-out 320ms ease-out 1.2s forwards;
 }
 
-@keyframes fx-tx-release {
-  to { visibility: hidden; }
+html.fx-tx-cover.fx-tx-out::after {
+  animation: fx-tx-fade-out 320ms ease-out forwards;   /* FADE_IN_MS in transitions.js */
+}
+
+@keyframes fx-tx-fade-out {
+  to { opacity: 0; visibility: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html.fx-tx-cover::after,
-  .fx-tx-zoom { display: none !important; }
+  .fx-tx-fade { display: none !important; }
 }
 
 /* ---- Grow: a creative tile morphs into its project's hero (cross-document View Transitions) ----------------------
-   Both documents opt in; transitions.js (pageswap) and prepaint.js (pagereveal) skip every navigation except a fresh
-   grow, which they tag with the 'fx-grow' type. The old tile gets view-transition-name: fx-grow inline on click. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
+   OFF (GROW = false in transitions.js): the @view-transition opt-in below is commented out, so these rules are dormant.
+   To switch back on, restore it and set GROW = true. The old tile gets view-transition-name: fx-grow inline on click. */
+/* @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } } */
 
 html:active-view-transition-type(fx-grow) .pralaya-hero,
 html:active-view-transition-type(fx-grow) .ahlan-hero,

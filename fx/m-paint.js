@@ -228,8 +228,11 @@ export function buildShell(total) {
   return S;
 }
 
-/** Win98 zoom rectangles between two boxes (viewport px) on a hard step grid; resolves when done. */
+/** Win98 zoom rectangles between two boxes (viewport px) on a hard step grid; resolves when done.
+ * Off (client request, Nov 2026): RECTS = false resolves at once and draws nothing. */
+const RECTS = false;
 export function zoomRects(layer, from, to, { steps = RECT_STEPS, ms = RECT_MS, trail = RECT_TRAIL, curve = 1.3 } = {}) {
+  if (!RECTS) return { finished: Promise.resolve(), cancel() {} };
   const els = [];
   for (let j = 0; j < trail; j++) {
     const r = document.createElement('div');
@@ -1094,7 +1097,7 @@ async function setup(ctx) {
   sizeWindow();
   placeWindow();
 
-  const revealed = (fig) => !fig.classList.contains('reveal-media') || fig.classList.contains('is-visible');
+  const revealed = (fig) => !fig.classList.contains('reveal-media') || (fig.classList.contains('is-visible') && !fig.classList.contains('is-fading'));
   const mo = new MutationObserver(() => { layoutDirty = true; gv.invalidate(); });
   works.forEach((w) => mo.observe(w.fig, { attributes: true, attributeFilter: ['class', 'style'] }));
   cleanups.push(() => mo.disconnect());

@@ -247,3 +247,9 @@ html:not(.fx-phone) .fxg-status {
   color: #fff;
   background: var(--fx-ink, #000ca9);
 }
+
+/* The viewer fades in (the Win98 zoom rectangles were cut, client request Nov 2026). */
+@media (prefers-reduced-motion: no-preference) {
+  .fxg-viewer:not(.is-measuring) { animation: fxg-fade-in 220ms ease-out; }
+}
+@keyframes fxg-fade-in { from { opacity: 0; } }
