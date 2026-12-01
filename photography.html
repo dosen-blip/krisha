@@ -30,7 +30,7 @@
     .page {
       position: relative;
       width: calc(1280 * var(--u));
-      height: calc(7800 * var(--u));
+      height: calc(8930 * var(--u));
       margin: 0 auto;
       overflow: hidden;
       background: #ffffff;
@@ -42,6 +42,17 @@
       top: 0; left: 0;
       width: 100%;
       z-index: 10;
+    }
+
+    /* Desktop: the top bar stays on screen while the page scrolls, like the phone one (client request, Nov 2026).
+       White so the photos pass underneath it; 45u = the bar down to and including its divider line. */
+    @media (min-width: 701px) {
+      .page > .nav {
+        position: fixed;
+        width: calc(1280 * var(--u));
+        height: calc(45 * var(--u));
+        background: #fff;
+      }
     }
 
     .nav__divider {
@@ -121,7 +132,7 @@
     .footer-link {
       position: absolute;
       left: calc(1012 * var(--u));
-      top: calc(7673 * var(--u));
+      top: calc(8803 * var(--u));
       display: inline-block;
       padding: 0.08em 0.22em;
       background: rgba(217, 217, 217, 0.6);
@@ -197,6 +208,14 @@
     .ph-32 { left: 0;                      top: calc(6600 * var(--u)); width: calc(631 * var(--u)); height: calc(1122 * var(--u)); }
     .ph-33 { left: calc(610 * var(--u));   top: calc(6599 * var(--u)); width: calc(1370 * var(--u)); height: calc(1123 * var(--u)); }
 
+    /* === Section 13 (added Nov 2026): 1 wide + 1 tall, then a row of 4 === */
+    .ph-34 { left: 0;                      top: calc(7722 * var(--u)); width: calc(853 * var(--u)); height: calc(640 * var(--u)); }
+    .ph-35 { left: calc(853 * var(--u));   top: calc(7722 * var(--u)); width: calc(427 * var(--u)); height: calc(640 * var(--u)); }
+    .ph-36 { left: 0;                      top: calc(8362 * var(--u)); width: calc(320 * var(--u)); height: calc(490 * var(--u)); }
+    .ph-37 { left: calc(320 * var(--u));   top: calc(8362 * var(--u)); width: calc(320 * var(--u)); height: calc(490 * var(--u)); }
+    .ph-38 { left: calc(640 * var(--u));   top: calc(8362 * var(--u)); width: calc(320 * var(--u)); height: calc(490 * var(--u)); }
+    .ph-39 { left: calc(960 * var(--u));   top: calc(8362 * var(--u)); width: calc(320 * var(--u)); height: calc(490 * var(--u)); }
+
     .mobile-menu { display: none; }
 
     @media (max-width: 700px) {
@@ -206,7 +225,7 @@
 
       .page {
         width: 100vw;
-        height: calc(2520 * var(--m));
+        height: calc(2875 * var(--m));
         min-height: 100vh;
         margin: 0;
         overflow: hidden;
@@ -367,7 +386,7 @@
       .footer-link {
         display: inline-block;
         left: calc(258 * var(--m));
-        top: calc(2478 * var(--m));
+        top: calc(2833 * var(--m));
         z-index: 30;
         font-size: calc(11 * var(--m));
       }
@@ -428,6 +447,13 @@
 
       .ph-32 { left: calc(-7 * var(--m)); top: calc(2118 * var(--m)); width: calc(197 * var(--m)); height: calc(350 * var(--m)); }
       .ph-33 { left: calc(182 * var(--m)); top: calc(2117 * var(--m)); width: calc(429 * var(--m)); height: calc(351 * var(--m)); }
+
+      .ph-34 { left: 0; top: calc(2468 * var(--m)); width: calc(268 * var(--m)); height: calc(201 * var(--m)); }
+      .ph-35 { left: calc(268 * var(--m)); top: calc(2468 * var(--m)); width: calc(134 * var(--m)); height: calc(201 * var(--m)); }
+      .ph-36 { left: 0; top: calc(2669 * var(--m)); width: calc(101 * var(--m)); height: calc(154 * var(--m)); }
+      .ph-37 { left: calc(101 * var(--m)); top: calc(2669 * var(--m)); width: calc(100 * var(--m)); height: calc(154 * var(--m)); }
+      .ph-38 { left: calc(201 * var(--m)); top: calc(2669 * var(--m)); width: calc(101 * var(--m)); height: calc(154 * var(--m)); }
+      .ph-39 { left: calc(302 * var(--m)); top: calc(2669 * var(--m)); width: calc(100 * var(--m)); height: calc(154 * var(--m)); }
     }
 
   </style>
@@ -531,6 +557,14 @@
     <!-- Section 12 -->
     <img class="photo ph-32" src="img-webp/p31.webp" alt="">
     <img class="photo ph-33" src="img-webp/p32.webp" alt="">
+
+    <!-- Section 13 (added Nov 2026) -->
+    <img class="photo ph-34" src="img-webp/p34.webp" alt="">
+    <img class="photo ph-35" src="img-webp/p35.webp" alt="">
+    <img class="photo ph-36" src="img-webp/p36.webp" alt="">
+    <img class="photo ph-37" src="img-webp/p37.webp" alt="">
+    <img class="photo ph-38" src="img-webp/p38.webp" alt="">
+    <img class="photo ph-39" src="img-webp/p39.webp" alt="">
 
     <!-- Footer link -->
     <a class="footer-link" href="creative-direction.html">CREATIVE DIRECTION&gt;</a>

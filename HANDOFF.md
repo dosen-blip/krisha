@@ -16,6 +16,10 @@ For phone testing before a push, a Cloudflare quick tunnel works: `cloudflared t
   (`GROW = false` in `transitions.js`, `@view-transition` commented out), and images fade in instead of
   refining from pixel blocks (`scroll-reveal.js`).
 - **Phone PAINT> link** at the bottom of Creative Direction is a bigger button with a padded tap area.
+- **Desktop top bar stays on screen** (like the phone one): `.page > .nav` is `position: fixed` with a white 45u bar
+  above 701px (`portfolio-pages.css`, and photography's own `<style>`). The splash page (`index.html`) is unchanged.
+- **Photography: 6 new photos** (`img-webp/p34`–`p39`, section 13 at the bottom: 1 wide + 1 tall, then a row of 4).
+  The page grew by 1130u desktop / 355u phone; the CREATIVE DIRECTION> footer moved down with it.
 
 ## What changed
 
@@ -71,7 +75,7 @@ Whenever you change a module:
 - bump `V` in `fx/boot.js` (now 5) and the `?v=` on the `fx/boot.js` tag in all 13 heads;
 - update the hard-coded `?v=` in `paint-lite.js` (m-paint).
 
-Other shared files carry their own `?v=`: `scroll-reveal.js` v5, `scroll-reveal.css` v3, `cursor.css` v3, `cursor-boot.js` v2, `mobile-menu.js` v2, `portfolio-pages.css` v11, `fx/transitions.css` v4, `fx/m-gallery.css` v2.
+Other shared files carry their own `?v=`: `scroll-reveal.js` v5, `scroll-reveal.css` v3, `cursor.css` v3, `cursor-boot.js` v2, `mobile-menu.js` v2, `portfolio-pages.css` v12, `fx/transitions.css` v4, `fx/m-gallery.css` v2.
 
 ## Open items
 1. **Paint captions (client):** the mobile captions for gallery-03/04/05/07 look shifted by one. Likely mapping: 03 SWORD TO MY HEART, 04 CANDYLAND, 05 MASSARI, 07 UNTITLED SORRY. Desktop focus mode uses the corrected mapping; mobile text is unchanged, so they currently disagree. Confirm with Krisha, then fix `paint.html`.

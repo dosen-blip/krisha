@@ -36,6 +36,19 @@ body::-webkit-scrollbar { display: none; }
   width: 100%;
 }
 
+/* Desktop: the top bar stays on screen while the page scrolls, like the phone one (client request, Nov 2026).
+   White so the collage passes underneath it; 45u = the bar down to and including its divider line. */
+@media (min-width: 701px) {
+  .page > .nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: calc(1280 * var(--u));
+    height: calc(45 * var(--u));
+    background: #fff;
+  }
+}
+
 .nav__divider {
   position: absolute;
   top: calc(44 * var(--u));
